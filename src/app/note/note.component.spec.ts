@@ -525,4 +525,88 @@ describe("NoteComponent", () => {
     const stored = chromeStore[NOTES_STORAGE_KEY] as NotesStorageState;
     expect(stored.groupOrder).toBe("foldersFirst");
   });
+
+  it("should not overwrite textarea value or commit state during IME composition", () => {
+    const textarea = fixture.nativeElement.querySelector(
+      "textarea",
+    ) as HTMLTextAreaElement;
+
+    // Seed initial sentence
+    textarea.value = "今天天气真好";
+    textarea.dispatchEvent(new Event("input"));
+    fixture.detectChanges();
+    expect(component.activeNote()?.content).toBe("今天天气真好");
+
+    // Spy on the native value setter to verify Angular never rewrites textarea.value while typing
+    const valueDescriptor = Object.getOwnPropertyDescriptor(
+      HTMLTextAreaElement.prototype,
+      "value",
+    )!;
+    const setValueSpy = vi.fn();
+    Object.defineProperty(textarea, "value", {
+      configurable: true,
+      get() {
+        return valueDescriptor.get!.call(this);
+      },
+      set(val: string) {
+        setValueSpy(val);
+        valueDescriptor.set!.call(this, val);
+      },
+    });
+
+    // Simulate Chinese IME composition in the middle of the sentence
+    textarea.dispatchEvent(new Event("compositionstart"));
+    valueDescriptor.set!.call(textarea, "今天nihao天气真好");
+    textarea.dispatchEvent(
+      new InputEvent("input", { isComposing: true, data: "nihao" }),
+    );
+    fixture.detectChanges();
+
+    // State must not be updated with intermediate pinyin and DOM value must not be rewritten
+    expect(component.activeNote()?.content).toBe("今天天气真好");
+    expect(setValueSpy).not.toHaveBeenCalled();
+
+    // Commit Chinese candidate
+    valueDescriptor.set!.call(textarea, "今天你好天气真好");
+    textarea.dispatchEvent(new Event("compositionend"));
+    fixture.detectChanges();
+
+    expect(component.activeNote()?.content).toBe("今天你好天气真好");
+    expect(setValueSpy).not.toHaveBeenCalled();
+  });
+
+  it("should ignore stale chrome.storage.onChanged echoes from its own saves", () => {
+    vi.useFakeTimers();
+    const textarea = fixture.nativeElement.querySelector(
+      "textarea",
+    ) as HTMLTextAreaElement;
+
+    textarea.value = "你好";
+    textarea.dispatchEvent(new Event("input"));
+    fixture.detectChanges();
+
+    // Debounced save fires with "你好"
+    vi.advanceTimersByTime(300);
+    const savedSnapshot = structuredClone(
+      chromeStore[NOTES_STORAGE_KEY],
+    ) as NotesStorageState;
+    expect(savedSnapshot.notes[0].content).toBe("你好");
+
+    // User continues typing before chrome.storage.onChanged delivers the echo
+    textarea.value = "你好世界";
+    textarea.dispatchEvent(new Event("input"));
+    fixture.detectChanges();
+    expect(component.activeNote()?.content).toBe("你好世界");
+
+    // Delayed echo of the earlier save arrives
+    for (const listener of storageChangeListeners) {
+      listener({ [NOTES_STORAGE_KEY]: { newValue: savedSnapshot } }, "local");
+    }
+    fixture.detectChanges();
+
+    // Newer local edits must NOT be reverted by the stale echo
+    expect(component.activeNote()?.content).toBe("你好世界");
+    expect(textarea.value).toBe("你好世界");
+    vi.useRealTimers();
+  });
 });

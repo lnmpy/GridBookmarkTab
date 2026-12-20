@@ -10,7 +10,7 @@ import {
   inject,
   OnInit,
   signal,
-  ViewChild,
+  viewChild,
 } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { Title } from "@angular/platform-browser";
@@ -177,10 +177,12 @@ function createEmptyNote(now = Date.now(), folderId?: string | null): NoteItem {
                     class="w-3.5 h-3.5 text-base-content/45 shrink-0"
                   />
                   <input
+                    #searchInputEl
                     type="text"
                     class="grow min-w-0 text-xs"
                     [placeholder]="i18n.t('noteSearchPlaceholder')"
-                    [value]="searchQuery()"
+                    (compositionstart)="onSearchCompositionStart()"
+                    (compositionend)="onSearchCompositionEnd($event)"
                     (input)="onSearchInput($event)"
                   />
                   @if (searchQuery()) {
@@ -449,13 +451,19 @@ function createEmptyNote(now = Date.now(), folderId?: string | null): NoteItem {
 
                             @if (editingFolderId() === group.folder.id) {
                               <input
+                                #folderRenameInputEl
                                 type="text"
                                 class="input input-xs flex-1 min-w-0 bg-base-100 border-primary/60 text-xs font-medium focus:outline-none"
-                                [value]="editingFolderName()"
                                 (click)="$event.stopPropagation()"
+                                (compositionstart)="
+                                  onFolderRenameCompositionStart()
+                                "
+                                (compositionend)="
+                                  onFolderRenameCompositionEnd($event)
+                                "
                                 (input)="onFolderRenameInput($event)"
                                 (keydown.enter)="
-                                  commitRenameFolder(group.folder.id)
+                                  onFolderRenameEnter(group.folder.id, $event)
                                 "
                                 (keydown.escape)="cancelRenameFolder()"
                                 (blur)="commitRenameFolder(group.folder.id)"
@@ -579,7 +587,8 @@ function createEmptyNote(now = Date.now(), folderId?: string | null): NoteItem {
                   type="text"
                   class="flex-1 min-w-0 bg-transparent text-lg sm:text-xl font-semibold text-base-content placeholder:text-base-content/35 focus:outline-none"
                   [placeholder]="i18n.t('noteTitlePlaceholder')"
-                  [value]="current.title"
+                  (compositionstart)="onTitleCompositionStart()"
+                  (compositionend)="onTitleCompositionEnd($event)"
                   (input)="onTitleInput($event)"
                 />
                 @if (folders().length > 0) {
@@ -635,7 +644,8 @@ function createEmptyNote(now = Date.now(), folderId?: string | null): NoteItem {
                 spellcheck="false"
                 autocomplete="off"
                 [placeholder]="i18n.t('noteContentPlaceholder')"
-                [value]="current.content"
+                (compositionstart)="onContentCompositionStart()"
+                (compositionend)="onContentCompositionEnd($event)"
                 (input)="onContentInput($event)"
               ></textarea>
 
@@ -667,14 +677,24 @@ export class NoteComponent implements OnInit {
   public i18n = inject(I18nService);
   private destroyRef = inject(DestroyRef);
 
-  @ViewChild("textareaEl")
-  textareaRef?: ElementRef<HTMLTextAreaElement>;
-  @ViewChild("titleInputEl")
-  titleInputRef?: ElementRef<HTMLInputElement>;
+  private textareaRef =
+    viewChild<ElementRef<HTMLTextAreaElement>>("textareaEl");
+  private titleInputRef =
+    viewChild<ElementRef<HTMLInputElement>>("titleInputEl");
+  private searchInputRef =
+    viewChild<ElementRef<HTMLInputElement>>("searchInputEl");
+  private folderRenameInputRef = viewChild<ElementRef<HTMLInputElement>>(
+    "folderRenameInputEl",
+  );
 
   private static readonly SAVE_DEBOUNCE_MS = 300;
   private saveDebounceTimer: ReturnType<typeof setTimeout> | null = null;
   private hasPendingSave = false;
+  private pendingOwnStorageSnapshots: string[] = [];
+  private isComposingContent = false;
+  private isComposingTitle = false;
+  private isComposingSearch = false;
+  private isComposingFolderRename = false;
 
   notes = signal<NoteItem[]>([]);
   folders = signal<NoteFolder[]>([]);
@@ -809,8 +829,58 @@ export class NoteComponent implements OnInit {
       this.titleService.setTitle(this.previousTitle);
     });
 
+    effect(() => {
+      const note = this.activeNote();
+      const textarea = this.textareaRef()?.nativeElement;
+      if (
+        textarea &&
+        note &&
+        !this.isComposingContent &&
+        textarea.value !== note.content
+      ) {
+        textarea.value = note.content;
+      }
+    });
+
+    effect(() => {
+      const note = this.activeNote();
+      const titleInput = this.titleInputRef()?.nativeElement;
+      if (
+        titleInput &&
+        note &&
+        !this.isComposingTitle &&
+        titleInput.value !== note.title
+      ) {
+        titleInput.value = note.title;
+      }
+    });
+
+    effect(() => {
+      const query = this.searchQuery();
+      const searchInput = this.searchInputRef()?.nativeElement;
+      if (
+        searchInput &&
+        !this.isComposingSearch &&
+        searchInput.value !== query
+      ) {
+        searchInput.value = query;
+      }
+    });
+
+    effect(() => {
+      const folderName = this.editingFolderName();
+      const renameInput = this.folderRenameInputRef()?.nativeElement;
+      if (
+        renameInput &&
+        !this.isComposingFolderRename &&
+        renameInput.value !== folderName
+      ) {
+        renameInput.value = folderName;
+      }
+    });
+
     afterNextRender(() => {
-      this.textareaRef?.nativeElement.focus();
+      this.textareaRef()?.nativeElement.focus();
     });
   }
 
@@ -850,14 +920,21 @@ export class NoteComponent implements OnInit {
           changes[NOTES_STORAGE_KEY].newValue,
         );
         if (normalized && normalized.notes.length > 0) {
-          const currentState: NotesStorageState = {
+          const incomingJson = JSON.stringify(normalized);
+          const ownSnapshotIndex =
+            this.pendingOwnStorageSnapshots.indexOf(incomingJson);
+          if (ownSnapshotIndex !== -1) {
+            this.pendingOwnStorageSnapshots.splice(0, ownSnapshotIndex + 1);
+            return;
+          }
+          const currentState = this.noteService.normalizeNotesState({
             notes: this.notes(),
             folders: this.folders(),
             activeNoteId: this.activeNoteId(),
             sortBy: this.sortBy(),
             groupOrder: this.groupOrder(),
-          };
-          if (JSON.stringify(normalized) === JSON.stringify(currentState)) {
+          });
+          if (currentState && incomingJson === JSON.stringify(currentState)) {
             return;
           }
           this.notes.set(normalized.notes);
@@ -963,6 +1040,13 @@ export class NoteComponent implements OnInit {
       sortBy: this.sortBy(),
       groupOrder: this.groupOrder(),
     };
+    const normalized = this.noteService.normalizeNotesState(state);
+    if (normalized) {
+      this.pendingOwnStorageSnapshots.push(JSON.stringify(normalized));
+      if (this.pendingOwnStorageSnapshots.length > 20) {
+        this.pendingOwnStorageSnapshots.shift();
+      }
+    }
     void this.noteService.saveNotesState(state);
   }
 
@@ -1029,12 +1113,32 @@ export class NoteComponent implements OnInit {
     this.editingFolderName.set(folder.name);
   }
 
-  onFolderRenameInput(event: Event): void {
+  onFolderRenameCompositionStart(): void {
+    this.isComposingFolderRename = true;
+  }
+
+  onFolderRenameCompositionEnd(event: Event): void {
+    this.isComposingFolderRename = false;
     this.editingFolderName.set((event.target as HTMLInputElement).value);
+  }
+
+  onFolderRenameInput(event: Event): void {
+    if (this.isComposingFolderRename || (event as InputEvent).isComposing) {
+      return;
+    }
+    this.editingFolderName.set((event.target as HTMLInputElement).value);
+  }
+
+  onFolderRenameEnter(folderId: string, event: Event): void {
+    if (this.isComposingFolderRename || (event as KeyboardEvent).isComposing) {
+      return;
+    }
+    this.commitRenameFolder(folderId);
   }
 
   commitRenameFolder(folderId: string): void {
     if (this.editingFolderId() !== folderId) return;
+    this.isComposingFolderRename = false;
     const trimmed = this.editingFolderName().trim();
     this.editingFolderId.set(null);
     if (!trimmed) return;
@@ -1048,6 +1152,7 @@ export class NoteComponent implements OnInit {
   }
 
   cancelRenameFolder(): void {
+    this.isComposingFolderRename = false;
     this.editingFolderId.set(null);
   }
 
@@ -1119,16 +1224,20 @@ export class NoteComponent implements OnInit {
         ),
       );
     }
+    this.isComposingContent = false;
+    this.isComposingTitle = false;
     this.activeNoteId.set(next.id);
     this.searchQuery.set("");
     this.saveToStorage();
     setTimeout(() => {
-      this.titleInputRef?.nativeElement.focus();
+      this.titleInputRef()?.nativeElement.focus();
     }, 0);
   }
 
   selectNote(id: string): void {
     if (this.activeNoteId() === id) return;
+    this.isComposingContent = false;
+    this.isComposingTitle = false;
     this.activeNoteId.set(id);
     this.saveToStorage();
   }
@@ -1172,10 +1281,27 @@ export class NoteComponent implements OnInit {
     this.saveToStorage();
   }
 
+  onTitleCompositionStart(): void {
+    this.isComposingTitle = true;
+  }
+
+  onTitleCompositionEnd(event: Event): void {
+    this.isComposingTitle = false;
+    this.updateActiveNoteTitle((event.target as HTMLInputElement).value);
+  }
+
   onTitleInput(event: Event): void {
-    const title = (event.target as HTMLInputElement).value;
+    if (this.isComposingTitle || (event as InputEvent).isComposing) {
+      return;
+    }
+    this.updateActiveNoteTitle((event.target as HTMLInputElement).value);
+  }
+
+  private updateActiveNoteTitle(title: string): void {
     const id = this.activeNoteId();
     if (!id) return;
+    const current = this.notes().find((n) => n.id === id);
+    if (!current || current.title === title) return;
     const now = Date.now();
     this.notes.update((list) =>
       list.map((n) => (n.id === id ? { ...n, title, updatedAt: now } : n)),
@@ -1183,10 +1309,27 @@ export class NoteComponent implements OnInit {
     this.scheduleSave();
   }
 
+  onContentCompositionStart(): void {
+    this.isComposingContent = true;
+  }
+
+  onContentCompositionEnd(event: Event): void {
+    this.isComposingContent = false;
+    this.updateActiveNoteContent((event.target as HTMLTextAreaElement).value);
+  }
+
   onContentInput(event: Event): void {
-    const content = (event.target as HTMLTextAreaElement).value;
+    if (this.isComposingContent || (event as InputEvent).isComposing) {
+      return;
+    }
+    this.updateActiveNoteContent((event.target as HTMLTextAreaElement).value);
+  }
+
+  private updateActiveNoteContent(content: string): void {
     const id = this.activeNoteId();
     if (!id) return;
+    const current = this.notes().find((n) => n.id === id);
+    if (!current || current.content === content) return;
     const now = Date.now();
     this.notes.update((list) =>
       list.map((n) => (n.id === id ? { ...n, content, updatedAt: now } : n)),
@@ -1194,11 +1337,24 @@ export class NoteComponent implements OnInit {
     this.scheduleSave();
   }
 
+  onSearchCompositionStart(): void {
+    this.isComposingSearch = true;
+  }
+
+  onSearchCompositionEnd(event: Event): void {
+    this.isComposingSearch = false;
+    this.searchQuery.set((event.target as HTMLInputElement).value);
+  }
+
   onSearchInput(event: Event): void {
+    if (this.isComposingSearch || (event as InputEvent).isComposing) {
+      return;
+    }
     this.searchQuery.set((event.target as HTMLInputElement).value);
   }
 
   clearSearch(): void {
+    this.isComposingSearch = false;
     this.searchQuery.set("");
   }
 
