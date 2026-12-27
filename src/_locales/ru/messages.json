@@ -1144,5 +1144,65 @@
   "noteGroupNotesFirst": {
     "message": "Сначала заметки",
     "description": "Show uncategorized notes before folders"
+  },
+  "toolTextDiff": {
+    "message": "Сравнение текста",
+    "description": "Text diff tool name"
+  },
+  "textDiffVersionA": {
+    "message": "Версия A",
+    "description": "Version A input label"
+  },
+  "textDiffVersionB": {
+    "message": "Версия B",
+    "description": "Version B input label"
+  },
+  "textDiffUploadFile": {
+    "message": "Загрузить из файла",
+    "description": "Upload text file button label"
+  },
+  "textDiffSwap": {
+    "message": "Поменять местами",
+    "description": "Swap Version A and Version B button label"
+  },
+  "textDiffClear": {
+    "message": "Очистить оба",
+    "description": "Clear both inputs button label"
+  },
+  "textDiffCompareBy": {
+    "message": "Сравнить по",
+    "description": "Compare granularity label"
+  },
+  "textDiffModeWord": {
+    "message": "словам",
+    "description": "Compare by word option"
+  },
+  "textDiffModeChar": {
+    "message": "символам",
+    "description": "Compare by character option"
+  },
+  "textDiffModeLine": {
+    "message": "строкам",
+    "description": "Compare by line option"
+  },
+  "textDiffShowLines": {
+    "message": "Показать строки",
+    "description": "Line filter label"
+  },
+  "textDiffShowAll": {
+    "message": "все",
+    "description": "Show all lines option"
+  },
+  "textDiffShowOnlyChanged": {
+    "message": "только изменённые",
+    "description": "Show only changed lines option"
+  },
+  "textDiffResult": {
+    "message": "Результат",
+    "description": "Diff result section label"
+  },
+  "textDiffNoDifferences": {
+    "message": "Различий нет",
+    "description": "Message shown when there are no differences"
   }
 }

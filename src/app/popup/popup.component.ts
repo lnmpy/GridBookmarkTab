@@ -208,7 +208,11 @@ export class PopupComponent implements OnInit {
   }
 
   onToolClick(tool: ToolDefinition): void {
-    if (tool.id === "calculator" || tool.id === "note") {
+    if (
+      tool.id === "calculator" ||
+      tool.id === "note" ||
+      tool.id === "textDiff"
+    ) {
       const url =
         typeof chrome !== "undefined" && chrome.runtime?.getURL
           ? chrome.runtime.getURL(`index.html#/?target=${tool.id}`)

@@ -1144,5 +1144,65 @@
   "noteGroupNotesFirst": {
     "message": "Notes first",
     "description": "Show uncategorized notes before folders"
+  },
+  "toolTextDiff": {
+    "message": "Text Diff",
+    "description": "Text diff tool name"
+  },
+  "textDiffVersionA": {
+    "message": "Version A",
+    "description": "Version A input label"
+  },
+  "textDiffVersionB": {
+    "message": "Version B",
+    "description": "Version B input label"
+  },
+  "textDiffUploadFile": {
+    "message": "Load from file",
+    "description": "Upload text file button label"
+  },
+  "textDiffSwap": {
+    "message": "Swap versions",
+    "description": "Swap Version A and Version B button label"
+  },
+  "textDiffClear": {
+    "message": "Clear both",
+    "description": "Clear both inputs button label"
+  },
+  "textDiffCompareBy": {
+    "message": "Compare by",
+    "description": "Compare granularity label"
+  },
+  "textDiffModeWord": {
+    "message": "word",
+    "description": "Compare by word option"
+  },
+  "textDiffModeChar": {
+    "message": "char",
+    "description": "Compare by character option"
+  },
+  "textDiffModeLine": {
+    "message": "line",
+    "description": "Compare by line option"
+  },
+  "textDiffShowLines": {
+    "message": "Show lines",
+    "description": "Line filter label"
+  },
+  "textDiffShowAll": {
+    "message": "all",
+    "description": "Show all lines option"
+  },
+  "textDiffShowOnlyChanged": {
+    "message": "only changed",
+    "description": "Show only changed lines option"
+  },
+  "textDiffResult": {
+    "message": "Result",
+    "description": "Diff result section label"
+  },
+  "textDiffNoDifferences": {
+    "message": "No differences",
+    "description": "Message shown when there are no differences"
   }
 }

@@ -42,9 +42,14 @@ export class TargetGuard implements CanActivate {
           .replace(/^#\/?/, "")
           .split("?")[0];
         if (
-          ["new-tab", "popup", "options", "calculator", "note"].includes(
-            hashPath,
-          )
+          [
+            "new-tab",
+            "popup",
+            "options",
+            "calculator",
+            "note",
+            "textDiff",
+          ].includes(hashPath)
         ) {
           target = hashPath;
         }
@@ -52,9 +57,14 @@ export class TargetGuard implements CanActivate {
     }
 
     if (
-      !["new-tab", "popup", "options", "calculator", "note"].includes(
-        target as string,
-      )
+      ![
+        "new-tab",
+        "popup",
+        "options",
+        "calculator",
+        "note",
+        "textDiff",
+      ].includes(target as string)
     ) {
       target = "new-tab";
     }
@@ -106,6 +116,13 @@ export const routes: Routes = [
     path: "note",
     loadComponent: () =>
       import("@app/note/note.component").then((m) => m.NoteComponent),
+  },
+  {
+    path: "textDiff",
+    loadComponent: () =>
+      import("@app/text-diff/text-diff.component").then(
+        (m) => m.TextDiffComponent,
+      ),
   },
   { path: "**", component: AppComponent, canActivate: [TargetGuard] },
 ];

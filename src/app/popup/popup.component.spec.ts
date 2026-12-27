@@ -84,6 +84,15 @@ describe("PopupComponent", () => {
     });
     expect(closeSpy).toHaveBeenCalledTimes(2);
 
+    const textDiffTool = toolboxService.getToolDefinition("textDiff");
+    component.onToolClick(textDiffTool);
+
+    expect(getUrlSpy).toHaveBeenCalledWith("index.html#/?target=textDiff");
+    expect(createTabSpy).toHaveBeenCalledWith({
+      url: "chrome-extension://id/index.html#/?target=textDiff",
+    });
+    expect(closeSpy).toHaveBeenCalledTimes(3);
+
     delete (globalThis as unknown as { chrome?: unknown }).chrome;
   });
 

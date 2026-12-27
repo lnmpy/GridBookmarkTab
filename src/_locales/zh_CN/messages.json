@@ -1144,5 +1144,65 @@
   "noteGroupNotesFirst": {
     "message": "笔记优先",
     "description": "Show uncategorized notes before folders"
+  },
+  "toolTextDiff": {
+    "message": "文本对比",
+    "description": "Text diff tool name"
+  },
+  "textDiffVersionA": {
+    "message": "版本 A",
+    "description": "Version A input label"
+  },
+  "textDiffVersionB": {
+    "message": "版本 B",
+    "description": "Version B input label"
+  },
+  "textDiffUploadFile": {
+    "message": "从文件加载",
+    "description": "Upload text file button label"
+  },
+  "textDiffSwap": {
+    "message": "交换两侧内容",
+    "description": "Swap Version A and Version B button label"
+  },
+  "textDiffClear": {
+    "message": "清空内容",
+    "description": "Clear both inputs button label"
+  },
+  "textDiffCompareBy": {
+    "message": "对比方式",
+    "description": "Compare granularity label"
+  },
+  "textDiffModeWord": {
+    "message": "按词",
+    "description": "Compare by word option"
+  },
+  "textDiffModeChar": {
+    "message": "按字符",
+    "description": "Compare by character option"
+  },
+  "textDiffModeLine": {
+    "message": "按行",
+    "description": "Compare by line option"
+  },
+  "textDiffShowLines": {
+    "message": "显示行",
+    "description": "Line filter label"
+  },
+  "textDiffShowAll": {
+    "message": "全部",
+    "description": "Show all lines option"
+  },
+  "textDiffShowOnlyChanged": {
+    "message": "仅变更",
+    "description": "Show only changed lines option"
+  },
+  "textDiffResult": {
+    "message": "对比结果",
+    "description": "Diff result section label"
+  },
+  "textDiffNoDifferences": {
+    "message": "无差异",
+    "description": "Message shown when there are no differences"
   }
 }

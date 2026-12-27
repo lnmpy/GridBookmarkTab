@@ -1537,7 +1537,7 @@ export class NewTabComponent {
 
   async openToolModal(toolId: ToolId): Promise<void> {
     this.isToolboxOpen.set(false);
-    if (toolId === "calculator" || toolId === "note") {
+    if (toolId === "calculator" || toolId === "note" || toolId === "textDiff") {
       if (typeof window !== "undefined") {
         window.history.pushState(null, "", `/index.html?target=${toolId}`);
       }

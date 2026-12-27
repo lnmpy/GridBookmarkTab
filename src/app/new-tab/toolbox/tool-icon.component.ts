@@ -98,6 +98,26 @@ import { ToolId } from "@app/services/toolbox.service";
           <path d="M8.5 17h4.5" />
         </svg>
       }
+      @case ("textDiff") {
+        <svg
+          [attr.class]="iconClass"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <rect x="3" y="4" width="18" height="16" rx="2" />
+          <path d="M12 4v16" />
+          <path d="M6.5 10h2.5" />
+          <path d="M15 10h2.5" />
+          <path d="M16.25 8.75v2.5" />
+          <path d="M6.5 14h2.5" />
+          <path d="M15 14h2.5" />
+        </svg>
+      }
     }
   `,
 })

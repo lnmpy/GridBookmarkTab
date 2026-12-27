@@ -1,7 +1,7 @@
 import { computed, Injectable, signal } from "@angular/core";
 
 export type ToolId =
-  "calculator" | "pomodoro" | "qrCode" | "colorPicker" | "note";
+  "calculator" | "pomodoro" | "qrCode" | "colorPicker" | "note" | "textDiff";
 
 export interface ToolDefinition {
   id: ToolId;
@@ -20,6 +20,7 @@ export const DEFAULT_TOOL_ORDER: ToolId[] = [
   "qrCode",
   "colorPicker",
   "note",
+  "textDiff",
 ];
 
 export const TOOL_CATALOG: Record<ToolId, ToolDefinition> = {
@@ -28,6 +29,7 @@ export const TOOL_CATALOG: Record<ToolId, ToolDefinition> = {
   qrCode: { id: "qrCode", nameKey: "toolQrCode" },
   colorPicker: { id: "colorPicker", nameKey: "toolColorPicker" },
   note: { id: "note", nameKey: "toolNote" },
+  textDiff: { id: "textDiff", nameKey: "toolTextDiff" },
 };
 
 const CONFIG_STORAGE_KEY = "gbk_toolbox_config_v1";

@@ -1144,5 +1144,65 @@
   "noteGroupNotesFirst": {
     "message": "메모 우선",
     "description": "Show uncategorized notes before folders"
+  },
+  "toolTextDiff": {
+    "message": "텍스트 비교",
+    "description": "Text diff tool name"
+  },
+  "textDiffVersionA": {
+    "message": "버전 A",
+    "description": "Version A input label"
+  },
+  "textDiffVersionB": {
+    "message": "버전 B",
+    "description": "Version B input label"
+  },
+  "textDiffUploadFile": {
+    "message": "파일에서 불러오기",
+    "description": "Upload text file button label"
+  },
+  "textDiffSwap": {
+    "message": "버전 바꾸기",
+    "description": "Swap Version A and Version B button label"
+  },
+  "textDiffClear": {
+    "message": "모두 지우기",
+    "description": "Clear both inputs button label"
+  },
+  "textDiffCompareBy": {
+    "message": "비교 기준",
+    "description": "Compare granularity label"
+  },
+  "textDiffModeWord": {
+    "message": "단어",
+    "description": "Compare by word option"
+  },
+  "textDiffModeChar": {
+    "message": "문자",
+    "description": "Compare by character option"
+  },
+  "textDiffModeLine": {
+    "message": "줄",
+    "description": "Compare by line option"
+  },
+  "textDiffShowLines": {
+    "message": "줄 표시",
+    "description": "Line filter label"
+  },
+  "textDiffShowAll": {
+    "message": "전체",
+    "description": "Show all lines option"
+  },
+  "textDiffShowOnlyChanged": {
+    "message": "변경된 줄만",
+    "description": "Show only changed lines option"
+  },
+  "textDiffResult": {
+    "message": "결과",
+    "description": "Diff result section label"
+  },
+  "textDiffNoDifferences": {
+    "message": "차이 없음",
+    "description": "Message shown when there are no differences"
   }
 }

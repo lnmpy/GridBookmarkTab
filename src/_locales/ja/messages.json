@@ -1144,5 +1144,65 @@
   "noteGroupNotesFirst": {
     "message": "メモを優先",
     "description": "Show uncategorized notes before folders"
+  },
+  "toolTextDiff": {
+    "message": "テキスト比較",
+    "description": "Text diff tool name"
+  },
+  "textDiffVersionA": {
+    "message": "バージョン A",
+    "description": "Version A input label"
+  },
+  "textDiffVersionB": {
+    "message": "バージョン B",
+    "description": "Version B input label"
+  },
+  "textDiffUploadFile": {
+    "message": "ファイルから読み込む",
+    "description": "Upload text file button label"
+  },
+  "textDiffSwap": {
+    "message": "左右を入れ替え",
+    "description": "Swap Version A and Version B button label"
+  },
+  "textDiffClear": {
+    "message": "両方クリア",
+    "description": "Clear both inputs button label"
+  },
+  "textDiffCompareBy": {
+    "message": "比較単位",
+    "description": "Compare granularity label"
+  },
+  "textDiffModeWord": {
+    "message": "単語",
+    "description": "Compare by word option"
+  },
+  "textDiffModeChar": {
+    "message": "文字",
+    "description": "Compare by character option"
+  },
+  "textDiffModeLine": {
+    "message": "行",
+    "description": "Compare by line option"
+  },
+  "textDiffShowLines": {
+    "message": "表示行",
+    "description": "Line filter label"
+  },
+  "textDiffShowAll": {
+    "message": "すべて",
+    "description": "Show all lines option"
+  },
+  "textDiffShowOnlyChanged": {
+    "message": "変更のみ",
+    "description": "Show only changed lines option"
+  },
+  "textDiffResult": {
+    "message": "結果",
+    "description": "Diff result section label"
+  },
+  "textDiffNoDifferences": {
+    "message": "差分はありません",
+    "description": "Message shown when there are no differences"
   }
 }
