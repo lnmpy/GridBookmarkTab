@@ -1,137 +1,122 @@
-# CLAUDE.md
-
-This file provides guidance to Claude Code (claude.ai/code) when working with
-code in this repository.
+# AGENTS.md
 
 ## Project Overview
 
-GridBookmarkTab (GBKTab) is a Chrome extension that reimagines the new tab page
-as a grid-based bookmark manager with tab group management features. Built with
-Angular 22, it uses standalone components, zoneless change detection and Chrome
-Extension Manifest V3.
+GridBookmarkTab (GBKTab) is a Chrome Extension (Manifest V3) that replaces the
+new tab page with a customizable bookmark grid, instant fuzzy search, a
+macOS-style launch dock, wallpapers/frosted-glass theming, and a built-in
+productivity toolbox. Built with Angular 22, standalone components, and zoneless
+change detection.
 
-## Common Commands
-
-### Development
+## Commands
 
 ```bash
-npm run start   # Build in watch mode for development
-npm run build   # Production build
-npm run test    # Run tests via Vitest (jsdom)
-npm run lint    # Run ESLint
+npm run start         # Build in watch mode (development)
+npm run build         # Production build -> dist/GridBookmarkTab/
+npm run test          # Run unit tests via Vitest (jsdom)
+npm run lint          # Run ESLint on src/**/*.ts and src/**/*.html
+npm run format        # Format code with Prettier
+npm run format:check  # Check formatting with Prettier
 ```
 
-The build outputs to `dist/GridBookmarkTab/`. Load this directory as an unpacked
-extension in Chrome for testing.
+Load `dist/GridBookmarkTab/` as an unpacked extension in `chrome://extensions`
+to test manually.
 
 ## Architecture
 
-### Chrome Extension Structure
+### Entry Points & Routing
 
-The extension uses a single Angular app that serves three different entry points
-via routing:
+A single Angular app (hash routing via `withHashLocation()` in
+`src/app/app.config.ts`) serves six lazy-loaded routes intercepted by
+`TargetGuard` (`src/app/app.routes.ts`) via `?target=<route>` or hash path:
 
-- **New Tab Page**: Main grid view for bookmarks and tab management (`/new-tab`)
-- **Popup**: Browser action popup (`/popup`)
-- **Options**: Extension options page (`/options`)
+- `/new-tab` — Main bookmark grid, search bar, dock, and toolbox popover
+- `/popup` — Toolbar popup for quick access to inline tools (`pomodoro`,
+  `qrCode`, `colorPicker`) and opening standalone tools
+- `/options` — Extension settings page (redirected from `src/options.html`)
+- `/calculator`, `/note`, `/textDiff` — Standalone full-page tools
 
-Routing is handled through a URL parameter `?target=<new-tab|popup|options>`
-which gets intercepted by `TargetGuard` (src/app/app.routes.ts:18) and routed to
-the appropriate component.
+### Background Service Worker
 
-### Key Services
+- `src/background.js` runs in the extension service worker to keep Pomodoro
+  countdowns alive with `chrome.alarms` and sync the toolbar badge/title via
+  `chrome.storage.local` (`gbk_pomodoro_state_v1`).
 
-**BookmarkService** (src/app/services/bookmark.service.ts)
+### Key Services (`src/app/services/`)
 
-- Manages Chrome bookmarks API interactions
-- Provides reactive bookmarks observable via `bookmarks$`
-- Supports configurable root folder (user can select which bookmark folder to
-  display)
-- Lazy-loads favicons via FaviconService
-- All CRUD operations automatically reload the bookmark tree
+- **BookmarkService** (`bookmark.service.ts`) — Wraps `chrome.bookmarks` CRUD,
+  exposes `bookmarks$` / dock bookmarks, caches root & dock trees in
+  `localStorage` for fast first paint, and lazy-loads icons via
+  `FaviconService`.
+- **BookmarkSearchEngineService** (`bookmark-search-engine.service.ts`) —
+  Indexes bookmark trees, filters by `SearchScope`, fuzzy-ranks matches, and
+  returns XSS-safe `HighlightSegment[]` tokens.
+- **SettingsService** (`settings.service.ts`) — Persists `Setting` in
+  `chrome.storage.sync` with a `localStorage` mirror (`gbk_settings_cache`),
+  exposed via `settingsSource` (`BehaviorSubject`) / `onSettingsChange()`.
+- **FaviconService** (`favicon.service.ts`) — Fetches, selects sharpest
+  available favicon, and caches icons in Chrome storage.
+- **ToolboxService** (`toolbox.service.ts`) — Signal-backed catalog, ordering,
+  hidden/pinned state, and per-tool persistent data.
+- **PomodoroService** (`pomodoro.service.ts`) — Signal-backed Pomodoro timer
+  state synced with `src/background.js` through `chrome.storage.local`.
+- **NoteService** (`note.service.ts`) — Persists and normalizes notes, folders,
+  sorting, and grouping state (`gbk_notes_v1`).
+- **WallpaperService** (`wallpaper.service.ts`) — Resolves `none`, Bing daily,
+  custom upload, or URL wallpapers and emits `activeWallpaper$`.
+- **TabService** (`tab.service.ts`) — Thin wrapper around `chrome.tabs`,
+  `chrome.windows`, and `chrome.tabGroups` for opening/updating tabs and
+  creating windows or tab groups.
+- **I18nService** (`i18n.service.ts`) — Signal-backed translations loaded from
+  `src/_locales/*/messages.json` (11 locales).
+- **ModalService** (`modal.service.ts`) & **ToastService** (`toast.service.ts`)
+  — Dynamic modal rendering via `ModalHostComponent` (`ViewContainerRef`,
+  supports `open()` and `openLazy()`) and global toast notifications via
+  `ToastContainerComponent`.
 
-**SettingsService** (src/app/services/settings.service.ts)
+### UI Systems
 
-- Uses Chrome storage sync API for settings persistence
-- Exposes reactive settings stream via `settingsSource` BehaviorSubject
-- Settings control: theme, display columns/gaps, bookmark root folder, tab
-  behavior
+- **Modals & Overlays**: `ModalHostComponent` hosts dynamic modals; context
+  menus use Angular CDK `Overlay`.
+- **Drag & Drop**: Angular CDK drag-drop handles bookmark/folder reordering and
+  dropping items into folders (`draggedItem` and `dropTargetId` signals in
+  `NewTabComponent`) as well as toolbox item reordering.
+- **Styling**: Tailwind CSS 4, DaisyUI 5, component SCSS, and early theme
+  application via `src/theme_inject.js` (`data-theme` on `<html>`).
 
-**TabService** (src/app/services/tab.service.ts)
+## Domain Concepts
 
-- Manages Chrome tabs and tab groups
-- Provides reactive windows observable via `windows$`
-- Handles tab/window creation, grouping, moving, and deletion
+- **Bookmark / BookmarkFolder**: Leaf URL node and container folder node from
+  the Chrome bookmark tree (`src/app/services/types.ts`).
+- **SearchScope**: Active search boundary (`root`, `all`, `custom` whitelist, or
+  `default`).
+- **SearchResult / HighlightSegment**: Ranked search match with breadcrumb
+  `path` and `{ text, isMatch }` spans for XSS-safe highlighting.
+- **BookmarkDock / DockFolder**: Persistent bottom launch bar backed by a single
+  Chrome bookmark folder (see `docs/adr/0001-bookmark-folder-dock.md`), with
+  distance-attenuated hover magnification.
+- **Toolbox (`ToolId`)**: Built-in utilities — `calculator`, `note`, `textDiff`
+  (standalone routes) and `pomodoro`, `qrCode`, `colorPicker` (inline in popup /
+  popover).
+- **Wallpaper & GlassEffect**: Configurable background (`none` | `bing` |
+  `custom` | `url`) paired with frosted-glass blur/opacity (`GLASS_PRESETS`).
 
-**ModalService** (src/app/services/modal.service.ts)
+## Important Patterns & Conventions
 
-- Dynamic modal rendering system using ViewContainerRef
-- All modals are rendered in a single host component (modal-host.component.ts)
-- Modals communicate via component inputs and output EventEmitters
-
-**FaviconService** (src/app/services/favicon.service.ts)
-
-- Manages favicon caching and loading for bookmarks
-- Uses Chrome storage for favicon cache
-
-### Modal System
-
-Modals are dynamically created using Angular's ViewContainerRef:
-
-1. ModalHostComponent provides the container
-   (src/app/components/modal-host/modal-host.component.ts)
-2. ModalService creates components dynamically with input binding
-3. Modals emit `confirm` events that parent components subscribe to
-4. Context menus use Angular CDK Overlay for positioning
-
-### Drag & Drop
-
-Uses Angular CDK drag-drop:
-
-- Bookmarks can be reordered within the same folder
-- Tabs can be moved between windows and tab groups
-- Tab groups can be moved between windows
-- The system tracks `draggedItem` and `draggedHoverdItem` for visual feedback
-
-### Build Configuration
-
-Uses the esbuild-based `@angular/build:application` builder. There is no
-zone.js polyfill: the app runs zoneless (`provideZonelessChangeDetection()` in
-src/app/app.config.ts).
-
-### Styling
-
-- TailwindCSS 4.x for utility classes
-- DaisyUI for component themes (configurable via settings)
-- SCSS for component-specific styles
-- Theme injection handled via theme_inject.js
-
-## Important Patterns
-
-### Chrome API Access
-
-All Chrome API calls (bookmarks, tabs, tabGroups, storage, windows) go through
-service classes, never directly from components.
-
-### Reactive State Management
-
-Services use RxJS BehaviorSubjects to broadcast state changes. Components
-consume them as signals (`toSignal`) or subscribe and write into local signals;
-the bookmark breadcrumb navigation in src/app/new-tab/new-tab.component.ts is an
-example. Because the app is zoneless, any state changed after an `await`, a
-timer or a Chrome API callback must live in a signal (or call `markForCheck()`),
-otherwise the view will not refresh.
-
-### Type Safety
-
-All domain types are defined in src/app/services/types.ts including Bookmark,
-Tab, TabGroup, Window, and Setting interfaces.
-
-### Reload Patterns
-
-Service methods accept a `reload` parameter (default true) to optionally skip
-reloading after mutations, useful for batch operations or UI-optimistic updates.
-
-### Comments
-
-Code comments should be written in English
+- **Chrome API Boundary**: All `chrome.*` calls (bookmarks, tabs, tabGroups,
+  windows, storage) must go through service classes, never directly from
+  components.
+- **Zoneless Reactivity**: No `zone.js` (`provideZonelessChangeDetection()` in
+  `src/app/app.config.ts`). Any state mutated after `await`, timers, or Chrome
+  API callbacks must live in an Angular signal (or trigger `markForCheck()`),
+  otherwise the view will not update.
+- **First-Paint Caching**: `SettingsService`, `BookmarkService`, and
+  `ToolboxService` hydrate synchronously from `localStorage` before reconciling
+  with `chrome.storage` to avoid loading flashes on new tab open.
+- **Type Safety**: Shared domain types live in `src/app/services/types.ts`;
+  feature-specific models live alongside their services (`toolbox.service.ts`,
+  `pomodoro.service.ts`, `note.service.ts`).
+- **Reload Parameter**: Mutation methods in services accept an optional `reload`
+  flag (default `true`) so callers can batch mutations or apply optimistic UI
+  updates.
+- **Comments**: Write all code comments in English.
