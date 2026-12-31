@@ -475,14 +475,6 @@
     "message": "그리드 열 수, 아이콘 크기 및 시각적 레이아웃을 조정합니다.",
     "description": "Appearance section description"
   },
-  "folderStructureInfo": {
-    "message": "폴더 구조 안내",
-    "description": "Folder info card title"
-  },
-  "folderStructureInfoDesc": {
-    "message": "GBKTab은 이 폴더를 새 탭 그리드의 시작 위치로 사용합니다. 이동 경로(Breadcrumb)로 하위 폴더를 탐색할 수 있습니다.",
-    "description": "Folder info card description"
-  },
   "searchAndShortcutsDesc": {
     "message": "북마크 빠른 검색 단축키 및 색인 범위를 구성합니다.",
     "description": "Search & shortcuts section description"
@@ -899,10 +891,6 @@
       }
     }
   },
-  "pomodoroAutomation": {
-    "message": "자동화",
-    "description": "Pomodoro automation toggle button"
-  },
   "pomodoroResetCountTitle": {
     "message": "클릭하여 완료 횟수 초기화",
     "description": "Pomodoro completed count tooltip"
@@ -936,18 +924,6 @@
   "pomodoroSkipTitle": {
     "message": "다음 단계로 이동",
     "description": "Pomodoro skip tooltip"
-  },
-  "pomodoroAutomationPrefix": {
-    "message": "자동: ",
-    "description": "Pomodoro automation summary prefix"
-  },
-  "pomodoroAutoStartBreak": {
-    "message": "휴식 자동 시작",
-    "description": "Pomodoro auto start break summary"
-  },
-  "pomodoroAutoStartFocus": {
-    "message": "집중 자동 시작",
-    "description": "Pomodoro auto start focus summary"
   },
   "pomodoroBackgroundHint": {
     "message": "창을 닫아도 타이머는 백그라운드에서 계속 실행됩니다",
@@ -1057,10 +1033,6 @@
     "message": "저장됨",
     "description": "Note auto-saved status"
   },
-  "noteCopiedToast": {
-    "message": "노트가 클립보드에 복사되었습니다",
-    "description": "Toast after copying note content"
-  },
   "noteToggleSidebar": {
     "message": "사이드바 전환",
     "description": "Toggle notes sidebar button"
@@ -1144,6 +1116,22 @@
   "noteGroupNotesFirst": {
     "message": "메모 우선",
     "description": "Show uncategorized notes before folders"
+  },
+  "noteFormat": {
+    "message": "메모 형식",
+    "description": "Note editor format selector"
+  },
+  "noteFormatPlain": {
+    "message": "텍스트",
+    "description": "Plain text note format"
+  },
+  "noteFormatMarkdown": {
+    "message": "Markdown",
+    "description": "Markdown note format"
+  },
+  "noteMarkdownPlaceholder": {
+    "message": "Markdown으로 작성...",
+    "description": "Note markdown editor placeholder"
   },
   "toolTextDiff": {
     "message": "텍스트 비교",

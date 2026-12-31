@@ -475,14 +475,6 @@
     "message": "Ajuste as colunas da grade, tamanho dos ícones e layout visual.",
     "description": "Appearance section description"
   },
-  "folderStructureInfo": {
-    "message": "Informações da estrutura de pastas",
-    "description": "Folder info card title"
-  },
-  "folderStructureInfoDesc": {
-    "message": "O GBKTab usa esta pasta como ponto de partida para a grade de nova aba. Você pode navegar em subpastas com o caminho de navegação.",
-    "description": "Folder info card description"
-  },
   "searchAndShortcutsDesc": {
     "message": "Configure atalhos de busca rápida e escopo de indexação.",
     "description": "Search & shortcuts section description"
@@ -899,10 +891,6 @@
       }
     }
   },
-  "pomodoroAutomation": {
-    "message": "Automação",
-    "description": "Pomodoro automation toggle button"
-  },
   "pomodoroResetCountTitle": {
     "message": "Clique para repor as rondas concluídas",
     "description": "Pomodoro completed count tooltip"
@@ -936,18 +924,6 @@
   "pomodoroSkipTitle": {
     "message": "Avançar para a fase seguinte",
     "description": "Pomodoro skip tooltip"
-  },
-  "pomodoroAutomationPrefix": {
-    "message": "Auto: ",
-    "description": "Pomodoro automation summary prefix"
-  },
-  "pomodoroAutoStartBreak": {
-    "message": "Iniciar pausa automaticamente",
-    "description": "Pomodoro auto start break summary"
-  },
-  "pomodoroAutoStartFocus": {
-    "message": "Iniciar foco automaticamente",
-    "description": "Pomodoro auto start focus summary"
   },
   "pomodoroBackgroundHint": {
     "message": "O temporizador continua em segundo plano ao fechar",
@@ -1057,10 +1033,6 @@
     "message": "Salvo",
     "description": "Note auto-saved status"
   },
-  "noteCopiedToast": {
-    "message": "Nota copiada para a área de transferência",
-    "description": "Toast after copying note content"
-  },
   "noteToggleSidebar": {
     "message": "Alternar barra lateral",
     "description": "Toggle notes sidebar button"
@@ -1144,6 +1116,22 @@
   "noteGroupNotesFirst": {
     "message": "Notas primeiro",
     "description": "Show uncategorized notes before folders"
+  },
+  "noteFormat": {
+    "message": "Formato da nota",
+    "description": "Note editor format selector"
+  },
+  "noteFormatPlain": {
+    "message": "Texto",
+    "description": "Plain text note format"
+  },
+  "noteFormatMarkdown": {
+    "message": "Markdown",
+    "description": "Markdown note format"
+  },
+  "noteMarkdownPlaceholder": {
+    "message": "Escrever Markdown...",
+    "description": "Note markdown editor placeholder"
   },
   "toolTextDiff": {
     "message": "Comparar texto",

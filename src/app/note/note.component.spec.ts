@@ -609,4 +609,86 @@ describe("NoteComponent", () => {
     expect(textarea.value).toBe("你好世界");
     vi.useRealTimers();
   });
+
+  it("should default to plain text and allow toggling to markdown live mode", () => {
+    const noteId = component.activeNoteId()!;
+    expect(component.activeFormat()).toBe("plain");
+    expect(
+      fixture.nativeElement.querySelector("app-note-markdown-live"),
+    ).toBeNull();
+
+    // Seed content in plain text mode first
+    const plainTextarea = fixture.nativeElement.querySelector(
+      "textarea",
+    ) as HTMLTextAreaElement;
+    plainTextarea.value = "# Heading\n\n- [ ] Task one";
+    plainTextarea.dispatchEvent(new Event("input"));
+    fixture.detectChanges();
+
+    // Switch to Markdown format -> renders live block-edit mode directly without view-mode switcher
+    component.setNoteFormat(noteId, "markdown");
+    fixture.detectChanges();
+
+    expect(component.activeFormat()).toBe("markdown");
+    const liveEl = fixture.nativeElement.querySelector(
+      "app-note-markdown-live",
+    ) as HTMLElement;
+    expect(liveEl).toBeTruthy();
+    expect(
+      fixture.nativeElement.querySelectorAll('[role="radiogroup"]').length,
+    ).toBe(1);
+
+    const stored = chromeStore[NOTES_STORAGE_KEY] as NotesStorageState;
+    expect(stored.notes[0].format).toBe("markdown");
+
+    const liveBlocks = liveEl.querySelectorAll(".live-block");
+    expect(liveBlocks.length).toBe(2);
+    expect(liveEl.querySelector("h1")?.textContent?.trim()).toBe("Heading");
+
+    // Toggle task checkbox inside live mode without entering edit mode
+    const liveCheckbox = liveEl.querySelector(
+      'input[type="checkbox"]',
+    ) as HTMLInputElement;
+    liveCheckbox.click();
+    liveCheckbox.dispatchEvent(new Event("change"));
+    fixture.detectChanges();
+    expect(component.activeNote()?.content).toBe("# Heading\n\n- [x] Task one");
+    expect(liveEl.querySelector("textarea")).toBeNull();
+
+    // Click heading block to edit it inline, then press Escape to re-render
+    (liveEl.querySelectorAll(".live-block")[0] as HTMLElement).click();
+    fixture.detectChanges();
+    const blockTextarea = liveEl.querySelector(
+      "textarea",
+    ) as HTMLTextAreaElement;
+    expect(blockTextarea).toBeTruthy();
+    expect(blockTextarea.value).toBe("# Heading");
+
+    blockTextarea.value = "# Updated Heading";
+    blockTextarea.dispatchEvent(new Event("input"));
+    fixture.detectChanges();
+    expect(component.activeNote()?.content).toBe(
+      "# Updated Heading\n\n- [x] Task one",
+    );
+
+    blockTextarea.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape" }),
+    );
+    fixture.detectChanges();
+    expect(liveEl.querySelector("textarea")).toBeNull();
+    expect(liveEl.querySelector("h1")?.textContent?.trim()).toBe(
+      "Updated Heading",
+    );
+
+    // Switch back to plain text preserves content
+    component.setNoteFormat(noteId, "plain");
+    fixture.detectChanges();
+    expect(component.activeFormat()).toBe("plain");
+    expect(
+      fixture.nativeElement.querySelector("app-note-markdown-live"),
+    ).toBeNull();
+    expect(component.activeNote()?.content).toBe(
+      "# Updated Heading\n\n- [x] Task one",
+    );
+  });
 });

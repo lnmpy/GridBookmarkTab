@@ -475,14 +475,6 @@
     "message": "Настройте количество колонок сетки, размер значков и макет.",
     "description": "Appearance section description"
   },
-  "folderStructureInfo": {
-    "message": "Информация о структуре папок",
-    "description": "Folder info card title"
-  },
-  "folderStructureInfoDesc": {
-    "message": "GBKTab использует эту папку как начальную для сетки новой вкладки. Вы можете переходить по подпапкам с помощью навигационной цепочки.",
-    "description": "Folder info card description"
-  },
   "searchAndShortcutsDesc": {
     "message": "Настройте горячие клавиши быстрого поиска и область индексации.",
     "description": "Search & shortcuts section description"
@@ -899,10 +891,6 @@
       }
     }
   },
-  "pomodoroAutomation": {
-    "message": "Автоматизация",
-    "description": "Pomodoro automation toggle button"
-  },
   "pomodoroResetCountTitle": {
     "message": "Нажмите, чтобы сбросить счётчик раундов",
     "description": "Pomodoro completed count tooltip"
@@ -936,18 +924,6 @@
   "pomodoroSkipTitle": {
     "message": "Перейти к следующему этапу",
     "description": "Pomodoro skip tooltip"
-  },
-  "pomodoroAutomationPrefix": {
-    "message": "Авто: ",
-    "description": "Pomodoro automation summary prefix"
-  },
-  "pomodoroAutoStartBreak": {
-    "message": "Автозапуск перерыва",
-    "description": "Pomodoro auto start break summary"
-  },
-  "pomodoroAutoStartFocus": {
-    "message": "Автозапуск фокуса",
-    "description": "Pomodoro auto start focus summary"
   },
   "pomodoroBackgroundHint": {
     "message": "Таймер продолжает работать в фоне после закрытия",
@@ -1057,10 +1033,6 @@
     "message": "Сохранено",
     "description": "Note auto-saved status"
   },
-  "noteCopiedToast": {
-    "message": "Заметка скопирована в буфер обмена",
-    "description": "Toast after copying note content"
-  },
   "noteToggleSidebar": {
     "message": "Переключить боковую панель",
     "description": "Toggle notes sidebar button"
@@ -1144,6 +1116,22 @@
   "noteGroupNotesFirst": {
     "message": "Сначала заметки",
     "description": "Show uncategorized notes before folders"
+  },
+  "noteFormat": {
+    "message": "Формат заметки",
+    "description": "Note editor format selector"
+  },
+  "noteFormatPlain": {
+    "message": "Текст",
+    "description": "Plain text note format"
+  },
+  "noteFormatMarkdown": {
+    "message": "Markdown",
+    "description": "Markdown note format"
+  },
+  "noteMarkdownPlaceholder": {
+    "message": "Пишите в формате Markdown...",
+    "description": "Note markdown editor placeholder"
   },
   "toolTextDiff": {
     "message": "Сравнение текста",

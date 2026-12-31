@@ -475,14 +475,6 @@
     "message": "Adjust grid columns, icon sizes, and visual layout.",
     "description": "Appearance section description"
   },
-  "folderStructureInfo": {
-    "message": "Folder Structure Info",
-    "description": "Folder info card title"
-  },
-  "folderStructureInfoDesc": {
-    "message": "GBKTab uses this folder as the starting point for your new tab grid. You can navigate into subfolders with breadcrumb navigation.",
-    "description": "Folder info card description"
-  },
   "searchAndShortcutsDesc": {
     "message": "Configure quick bookmark search shortcuts and indexing scope.",
     "description": "Search & shortcuts section description"
@@ -899,10 +891,6 @@
       }
     }
   },
-  "pomodoroAutomation": {
-    "message": "Automation",
-    "description": "Pomodoro automation toggle button"
-  },
   "pomodoroResetCountTitle": {
     "message": "Click to reset completed rounds",
     "description": "Pomodoro completed count tooltip"
@@ -936,18 +924,6 @@
   "pomodoroSkipTitle": {
     "message": "Skip to next phase",
     "description": "Pomodoro skip tooltip"
-  },
-  "pomodoroAutomationPrefix": {
-    "message": "Auto: ",
-    "description": "Pomodoro automation summary prefix"
-  },
-  "pomodoroAutoStartBreak": {
-    "message": "Auto-start break",
-    "description": "Pomodoro auto start break summary"
-  },
-  "pomodoroAutoStartFocus": {
-    "message": "Auto-start focus",
-    "description": "Pomodoro auto start focus summary"
   },
   "pomodoroBackgroundHint": {
     "message": "Timer keeps running in background when closed",
@@ -1057,10 +1033,6 @@
     "message": "Saved",
     "description": "Note auto-saved status"
   },
-  "noteCopiedToast": {
-    "message": "Note copied to clipboard",
-    "description": "Toast after copying note content"
-  },
   "noteToggleSidebar": {
     "message": "Toggle sidebar",
     "description": "Toggle notes sidebar button"
@@ -1144,6 +1116,22 @@
   "noteGroupNotesFirst": {
     "message": "Notes first",
     "description": "Show uncategorized notes before folders"
+  },
+  "noteFormat": {
+    "message": "Note format",
+    "description": "Note editor format selector"
+  },
+  "noteFormatPlain": {
+    "message": "Text",
+    "description": "Plain text note format"
+  },
+  "noteFormatMarkdown": {
+    "message": "Markdown",
+    "description": "Markdown note format"
+  },
+  "noteMarkdownPlaceholder": {
+    "message": "Write Markdown...",
+    "description": "Note markdown editor placeholder"
   },
   "toolTextDiff": {
     "message": "Text Diff",

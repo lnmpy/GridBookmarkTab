@@ -475,14 +475,6 @@
     "message": "调整网格列数、图标尺寸及视觉布局。",
     "description": "外观设置区域描述"
   },
-  "folderStructureInfo": {
-    "message": "文件夹结构说明",
-    "description": "文件夹信息卡片标题"
-  },
-  "folderStructureInfoDesc": {
-    "message": "GBKTab 将此文件夹作为新标签页网格的起始根目录。您可以通过面包屑导航浏览子文件夹。",
-    "description": "文件夹信息卡片描述"
-  },
   "searchAndShortcutsDesc": {
     "message": "配置书签快速搜索快捷键与索引范围。",
     "description": "搜索与快捷键区域描述"
@@ -899,10 +891,6 @@
       }
     }
   },
-  "pomodoroAutomation": {
-    "message": "自动化",
-    "description": "Pomodoro automation toggle button"
-  },
   "pomodoroResetCountTitle": {
     "message": "点击清零专注次数",
     "description": "Pomodoro completed count tooltip"
@@ -936,18 +924,6 @@
   "pomodoroSkipTitle": {
     "message": "跳到下一阶段",
     "description": "Pomodoro skip tooltip"
-  },
-  "pomodoroAutomationPrefix": {
-    "message": "自动化：",
-    "description": "Pomodoro automation summary prefix"
-  },
-  "pomodoroAutoStartBreak": {
-    "message": "自动开始休息",
-    "description": "Pomodoro auto start break summary"
-  },
-  "pomodoroAutoStartFocus": {
-    "message": "自动开始专注",
-    "description": "Pomodoro auto start focus summary"
   },
   "pomodoroBackgroundHint": {
     "message": "关闭弹窗后计时仍会在后台持续运行",
@@ -1057,10 +1033,6 @@
     "message": "已保存",
     "description": "Note auto-saved status"
   },
-  "noteCopiedToast": {
-    "message": "已复制笔记内容",
-    "description": "Toast after copying note content"
-  },
   "noteToggleSidebar": {
     "message": "切换侧边栏",
     "description": "Toggle notes sidebar button"
@@ -1144,6 +1116,22 @@
   "noteGroupNotesFirst": {
     "message": "笔记优先",
     "description": "Show uncategorized notes before folders"
+  },
+  "noteFormat": {
+    "message": "笔记格式",
+    "description": "Note editor format selector"
+  },
+  "noteFormatPlain": {
+    "message": "纯文本",
+    "description": "Plain text note format"
+  },
+  "noteFormatMarkdown": {
+    "message": "Markdown",
+    "description": "Markdown note format"
+  },
+  "noteMarkdownPlaceholder": {
+    "message": "使用 Markdown 语法记录内容...",
+    "description": "Note markdown editor placeholder"
   },
   "toolTextDiff": {
     "message": "文本对比",

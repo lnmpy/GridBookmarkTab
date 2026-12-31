@@ -171,4 +171,40 @@ describe("NoteService", () => {
     });
     expect(invalidGroupOrder?.groupOrder).toBeUndefined();
   });
+
+  it("normalizes note format and strips invalid values", () => {
+    const normalized = service.normalizeNotesState({
+      notes: [
+        {
+          id: "n-1",
+          title: "Plain",
+          content: "text",
+          createdAt: 1,
+          updatedAt: 2,
+          format: "plain",
+        },
+        {
+          id: "n-2",
+          title: "MD",
+          content: "# Hello",
+          createdAt: 1,
+          updatedAt: 2,
+          format: "markdown",
+        },
+        {
+          id: "n-3",
+          title: "Invalid",
+          content: "body",
+          createdAt: 1,
+          updatedAt: 2,
+          format: "html",
+        },
+      ],
+      activeNoteId: "n-1",
+    });
+
+    expect(normalized?.notes[0].format).toBe("plain");
+    expect(normalized?.notes[1].format).toBe("markdown");
+    expect(normalized?.notes[2].format).toBeUndefined();
+  });
 });

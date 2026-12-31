@@ -14,6 +14,12 @@ export type NoteGroupOrder = "foldersFirst" | "notesFirst";
 
 export const DEFAULT_NOTE_GROUP_ORDER: NoteGroupOrder = "notesFirst";
 
+export type NoteFormat = "plain" | "markdown";
+
+export const DEFAULT_NOTE_FORMAT: NoteFormat = "plain";
+
+const VALID_NOTE_FORMATS: readonly NoteFormat[] = ["plain", "markdown"];
+
 const VALID_NOTE_SORTS: readonly NoteSortOption[] = [
   "updatedDesc",
   "updatedAsc",
@@ -44,6 +50,7 @@ export interface NoteItem {
   updatedAt: number;
   pinned?: boolean;
   folderId?: string | null;
+  format?: NoteFormat;
 }
 
 export interface NotesStorageState {
@@ -106,6 +113,13 @@ export class NoteService {
           !validFolderIds.has(n.folderId)
         ) {
           next = { ...next, folderId: undefined };
+        }
+        if (
+          n.format !== undefined &&
+          (typeof n.format !== "string" ||
+            !VALID_NOTE_FORMATS.includes(n.format as NoteFormat))
+        ) {
+          next = { ...next, format: undefined };
         }
         return next;
       });

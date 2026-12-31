@@ -475,14 +475,6 @@
     "message": "グリッド列数、アイコンサイズ、視覚レイアウトを調整します。",
     "description": "Appearance section description"
   },
-  "folderStructureInfo": {
-    "message": "フォルダー構造の説明",
-    "description": "Folder info card title"
-  },
-  "folderStructureInfoDesc": {
-    "message": "GBKTab はこのフォルダーを新しいタブグリッドの起点として使用します。パンくずリストでサブフォルダーに移動できます。",
-    "description": "Folder info card description"
-  },
   "searchAndShortcutsDesc": {
     "message": "ブックマークのクイック検索ショートカットとインデックス範囲を設定します。",
     "description": "Search & shortcuts section description"
@@ -899,10 +891,6 @@
       }
     }
   },
-  "pomodoroAutomation": {
-    "message": "自動化",
-    "description": "Pomodoro automation toggle button"
-  },
   "pomodoroResetCountTitle": {
     "message": "クリックして完了回数をリセット",
     "description": "Pomodoro completed count tooltip"
@@ -936,18 +924,6 @@
   "pomodoroSkipTitle": {
     "message": "次のフェーズへ進む",
     "description": "Pomodoro skip tooltip"
-  },
-  "pomodoroAutomationPrefix": {
-    "message": "自動: ",
-    "description": "Pomodoro automation summary prefix"
-  },
-  "pomodoroAutoStartBreak": {
-    "message": "休憩を自動開始",
-    "description": "Pomodoro auto start break summary"
-  },
-  "pomodoroAutoStartFocus": {
-    "message": "集中を自動開始",
-    "description": "Pomodoro auto start focus summary"
   },
   "pomodoroBackgroundHint": {
     "message": "閉じてもタイマーはバックグラウンドで継続します",
@@ -1057,10 +1033,6 @@
     "message": "保存済み",
     "description": "Note auto-saved status"
   },
-  "noteCopiedToast": {
-    "message": "ノートをクリップボードにコピーしました",
-    "description": "Toast after copying note content"
-  },
   "noteToggleSidebar": {
     "message": "サイドバーを切り替え",
     "description": "Toggle notes sidebar button"
@@ -1144,6 +1116,22 @@
   "noteGroupNotesFirst": {
     "message": "メモを優先",
     "description": "Show uncategorized notes before folders"
+  },
+  "noteFormat": {
+    "message": "メモの形式",
+    "description": "Note editor format selector"
+  },
+  "noteFormatPlain": {
+    "message": "テキスト",
+    "description": "Plain text note format"
+  },
+  "noteFormatMarkdown": {
+    "message": "Markdown",
+    "description": "Markdown note format"
+  },
+  "noteMarkdownPlaceholder": {
+    "message": "Markdown で入力...",
+    "description": "Note markdown editor placeholder"
   },
   "toolTextDiff": {
     "message": "テキスト比較",

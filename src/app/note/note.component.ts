@@ -23,6 +23,7 @@ import {
   heroCheck,
   heroChevronDown,
   heroChevronRight,
+  heroDocumentText,
   heroFolder,
   heroFolderOpen,
   heroFolderPlus,
@@ -37,9 +38,11 @@ import { I18nService } from "@app/services/i18n.service";
 import { ModalService } from "@app/services/modal.service";
 import { SettingsService } from "@app/services/settings.service";
 import {
+  DEFAULT_NOTE_FORMAT,
   DEFAULT_NOTE_GROUP_ORDER,
   DEFAULT_NOTE_SORT,
   NoteFolder,
+  NoteFormat,
   NoteGroupOrder,
   NoteItem,
   NoteService,
@@ -47,9 +50,11 @@ import {
   NOTES_STORAGE_KEY,
   NotesStorageState,
 } from "@app/services/note.service";
+import { NoteMarkdownLiveComponent } from "./note-markdown-live.component";
 
 export type {
   NoteFolder,
+  NoteFormat,
   NoteGroupOrder,
   NoteItem,
   NoteSortOption,
@@ -81,7 +86,12 @@ function createEmptyNote(now = Date.now(), folderId?: string | null): NoteItem {
 @Component({
   selector: "app-note",
   standalone: true,
-  imports: [NgIcon, NgTemplateOutlet, ModalHostComponent],
+  imports: [
+    NgIcon,
+    NgTemplateOutlet,
+    ModalHostComponent,
+    NoteMarkdownLiveComponent,
+  ],
   providers: [
     provideIcons({
       heroArrowLeft,
@@ -90,6 +100,7 @@ function createEmptyNote(now = Date.now(), folderId?: string | null): NoteItem {
       heroCheck,
       heroChevronDown,
       heroChevronRight,
+      heroDocumentText,
       heroFolder,
       heroFolderOpen,
       heroFolderPlus,
@@ -324,6 +335,13 @@ function createEmptyNote(now = Date.now(), folderId?: string | null): NoteItem {
                         >
                           {{ note.title.trim() || i18n.t("noteUntitled") }}
                         </div>
+                        @if (note.format === "markdown") {
+                          <span
+                            class="badge badge-xs badge-ghost font-mono text-[10px] px-1 shrink-0"
+                          >
+                            MD
+                          </span>
+                        }
                       </div>
                       <div class="text-xs text-base-content/55 truncate mt-0.5">
                         {{
@@ -576,21 +594,68 @@ function createEmptyNote(now = Date.now(), folderId?: string | null): NoteItem {
             </aside>
           }
 
-          <!-- Main Plain-Text Editor -->
+          <!-- Main Note Editor -->
           <section class="flex-1 min-w-0 flex flex-col min-h-0 bg-base-100">
             @if (activeNote(); as current) {
               <div
-                class="px-6 pt-4 pb-3 border-b border-base-300/70 bg-base-100 shrink-0 flex items-center gap-3"
+                class="px-6 pt-4 pb-3 border-b border-base-300/70 bg-base-100 shrink-0 flex items-center gap-2.5 flex-wrap sm:flex-nowrap"
               >
                 <input
                   #titleInputEl
                   type="text"
-                  class="flex-1 min-w-0 bg-transparent text-lg sm:text-xl font-semibold text-base-content placeholder:text-base-content/35 focus:outline-none"
+                  class="flex-1 min-w-32 bg-transparent text-lg sm:text-xl font-semibold text-base-content placeholder:text-base-content/35 focus:outline-none"
                   [placeholder]="i18n.t('noteTitlePlaceholder')"
                   (compositionstart)="onTitleCompositionStart()"
                   (compositionend)="onTitleCompositionEnd($event)"
                   (input)="onTitleInput($event)"
                 />
+
+                <!-- Format Switcher (Plain Text / Markdown) -->
+                <div
+                  class="seg shrink-0 select-none"
+                  role="radiogroup"
+                  [attr.aria-label]="i18n.t('noteFormat')"
+                >
+                  <button
+                    type="button"
+                    role="radio"
+                    class="seg-item h-6 w-7 px-0 inline-flex items-center justify-center"
+                    [class.active]="activeFormat() === 'plain'"
+                    [attr.aria-checked]="activeFormat() === 'plain'"
+                    [title]="i18n.t('noteFormatPlain')"
+                    [attr.aria-label]="i18n.t('noteFormatPlain')"
+                    (click)="setNoteFormat(current.id, 'plain')"
+                  >
+                    <ng-icon name="heroDocumentText" class="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    role="radio"
+                    class="seg-item h-6 w-7 px-0 inline-flex items-center justify-center"
+                    [class.active]="activeFormat() === 'markdown'"
+                    [attr.aria-checked]="activeFormat() === 'markdown'"
+                    [title]="i18n.t('noteFormatMarkdown')"
+                    [attr.aria-label]="i18n.t('noteFormatMarkdown')"
+                    (click)="setNoteFormat(current.id, 'markdown')"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      class="w-4 h-4"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <rect x="2" y="5" width="20" height="14" rx="2" />
+                      <path d="M5.5 15V9l3 3.5L11.5 9v6" />
+                      <path d="M16.5 9v6" />
+                      <path d="m14.5 13 2 2 2-2" />
+                    </svg>
+                  </button>
+                </div>
+
                 @if (folders().length > 0) {
                   <select
                     class="select select-xs h-7 min-h-7 rounded-field bg-base-200/70 border-base-300 text-xs text-base-content/80 focus:outline-none max-w-40"
@@ -638,16 +703,24 @@ function createEmptyNote(now = Date.now(), folderId?: string | null): NoteItem {
                 </button>
               </div>
 
-              <textarea
-                #textareaEl
-                class="flex-1 w-full h-full px-6 py-5 bg-transparent resize-none border-0 text-base-content placeholder:text-base-content/35 note-editor-textarea overflow-y-auto focus:outline-none"
-                spellcheck="false"
-                autocomplete="off"
-                [placeholder]="i18n.t('noteContentPlaceholder')"
-                (compositionstart)="onContentCompositionStart()"
-                (compositionend)="onContentCompositionEnd($event)"
-                (input)="onContentInput($event)"
-              ></textarea>
+              @if (activeFormat() === "markdown") {
+                <app-note-markdown-live
+                  [content]="current.content"
+                  [placeholder]="i18n.t('noteMarkdownPlaceholder')"
+                  (contentChange)="onMarkdownLiveContentChange($event)"
+                />
+              } @else {
+                <textarea
+                  #textareaEl
+                  class="flex-1 w-full h-full px-6 py-5 bg-transparent resize-none border-0 text-base-content placeholder:text-base-content/35 note-editor-textarea overflow-y-auto focus:outline-none"
+                  spellcheck="false"
+                  autocomplete="off"
+                  [placeholder]="i18n.t('noteContentPlaceholder')"
+                  (compositionstart)="onContentCompositionStart()"
+                  (compositionend)="onContentCompositionEnd($event)"
+                  (input)="onContentInput($event)"
+                ></textarea>
+              }
 
               <footer
                 class="px-6 py-2 border-t border-base-300/60 bg-base-200/35 flex items-center justify-between gap-3 text-xs text-base-content/55 shrink-0 select-none"
@@ -733,6 +806,10 @@ export class NoteComponent implements OnInit {
     const id = this.activeNoteId();
     return this.notes().find((n) => n.id === id) ?? null;
   });
+
+  readonly activeFormat = computed<NoteFormat>(
+    () => this.activeNote()?.format ?? DEFAULT_NOTE_FORMAT,
+  );
 
   readonly sortedNotes = computed(() => {
     const sort = this.sortBy();
@@ -1079,6 +1156,21 @@ export class NoteComponent implements OnInit {
       list.map((n) => (n.id === id ? { ...n, pinned: !n.pinned } : n)),
     );
     this.saveToStorage();
+  }
+
+  setNoteFormat(id: string, format: NoteFormat): void {
+    const target = this.notes().find((n) => n.id === id);
+    if (!target) return;
+    const currentFormat = target.format ?? DEFAULT_NOTE_FORMAT;
+    if (currentFormat === format) return;
+    this.notes.update((list) =>
+      list.map((n) => (n.id === id ? { ...n, format } : n)),
+    );
+    this.saveToStorage();
+  }
+
+  onMarkdownLiveContentChange(nextContent: string): void {
+    this.updateActiveNoteContent(nextContent);
   }
 
   createFolder(): void {
